@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>TechStore - Modern Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --bg-dark: #020617;
+            --card-bg: #ffffff;
+            --accent: #1e293b;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: white;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--accent);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        header h2 { color: var(--primary); margin: 0; font-size: 1.5rem; }
+        
+        .nav-btns button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .admin-toggle-btn { background: #334155; color: white; }
+        .user-toggle-btn { background: var(--primary); color: white; }
+
+        /* HERO IMAGE */
+        .hero {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        section { padding: 2rem 5%; }
+        .hidden { display: none !important; }
+
+        /* ADMIN PANEL */
+        .admin-panel {
+            background: white;
+            color: #333;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .admin-panel h3 { margin-top: 0; color: var(--bg-dark); }
+        
+        .form-group { margin-bottom: 1rem; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* SHOP CONTROLS */
+        .shop-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+        .search-input { flex: 2; min-width: 200px; }
+        .filter-select { flex: 1; min-width: 150px; }
+
+        /* PRODUCTS GRID */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            color: #1e293b;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover { transform: translateY(-10px); }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        .category-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+        .product-card h4 { margin: 5px 0; font-size: 1.2rem; }
+        .price-tag { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 10px 0; }
+        .old-price { text-decoration: line-through; color: #94a3b8; font-size: 0.9rem; margin-right: 8px; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+        .whatsapp-btn { background: #22c55e; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+        .edit-btn { background: #f59e0b; color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer; }
+        .delete-btn { background: #ef4444; color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>TechStore</h2>
+    <div class="nav-btns">
+        <button id="loginBtn" class="admin-toggle-btn" onclick="toggleAdmin()">🔑 Admin</button>
+        <button id="logoutBtn" class="user-toggle-btn hidden" onclick="toggleUser()">👤 Sortir</button>
+    </div>
+</header>
+
+<div class="hero">
+    <h1 style="text-shadow: 2px 2px 10px rgba(0,0,0,0.5);">Meilleure Technologie au Maroc</h1>
+</div>
+
+<section>
+    <div id="adminDiv" class="admin-panel hidden">
+        <h3>➕ Ajouter un Nouveau Produit</h3>
+        <div class="form-group">
+            <input id="prodName" placeholder="Nom du produit">
+        </div>
+        <div class="form-group">
+            <input id="prodPrice" type="number" placeholder="Prix (DH)">
+        </div>
+        <div class="form-group">
+            <input id="prodImg" placeholder="Lien de l'image (URL)">
+        </div>
+        <div class="form-group">
+            <select id="prodCat">
+                <option value="PC">PC</option>
+                <option value="Téléphone">Téléphone</option>
+                <option value="Caméra">Caméra</option>
+                <option value="Accessoire">Accessoire</option>
+            </select>
+        </div>
+        <button class="add-btn" onclick="addProduct()">Enregistrer le produit</button>
+    </div>
+
+    <div class="shop-header">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher un produit..." onkeyup="renderProducts()">
+        <select id="filterCat" class="filter-select" onchange="renderProducts()">
+            <option value="All">Toutes les catégories</option>
+            <option value="PC">PC</option>
+            <option value="Téléphone">Téléphone</option>
+            <option value="Caméra">Caméra</option>
+            <option value="Accessoire">Accessoire</option>
+        </select>
+    </div>
+
+    <div id="productsGrid" class="products-grid">
+        </div>
+</section>
+
+<script>
+    let isAdmin = false;
+    let products = JSON.parse(localStorage.getItem("tech_store_products")) || [
+        { name: "MacBook Pro M2", price: 15000, oldPrice: 17000, category: "PC", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500" },
+        { name: "iPhone 15 Pro", price: 12000, oldPrice: null, category: "Téléphone", image: "https://images.unsplash.com/photo-1696446701796-da61225697cc?w=500" }
+    ];
+
+    // Auth logic
+    function toggleAdmin() {
+        let pass = prompt("Entrez le mot de passe Admin :");
+        if (pass === "moh123") {
+            isAdmin = true;
+            document.getElementById("adminDiv").classList.remove("hidden");
+            document.getElementById("loginBtn").classList.add("hidden");
+            document.getElementById("logoutBtn").classList.remove("hidden");
+            renderProducts();
+        } else {
+            alert("Accès refusé !");
+        }
+    }
+
+    function toggleUser() {
+        isAdmin = false;
+        document.getElementById("adminDiv").classList.add("hidden");
+        document.getElementById("loginBtn").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.add("hidden");
+        renderProducts();
+    }
+
+    // Core Logic
+    function addProduct() {
+        const name = document.getElementById("prodName").value;
+        const price = document.getElementById("prodPrice").value;
+        const image = document.getElementById("prodImg").value;
+        const category = document.getElementById("prodCat").value;
+
+        if (name && price && image) {
+            products.push({ name, price, oldPrice: null, image, category });
+            saveAndRefresh();
+            clearForm();
+        } else {
+            alert("Veuillez remplir tous les champs !");
+        }
+    }
+
+    function deleteProduct(index) {
+        if (confirm("Supprimer ce produit ?")) {
+            products.splice(index, 1);
+            saveAndRefresh();
+        }
+    }
+
+    function editPrice(index) {
+        let newPrice = prompt("Nouveau prix (DH) :", products[index].price);
+        if (newPrice) {
+            products[index].oldPrice = products[index].price;
+            products[index].price = newPrice;
+            saveAndRefresh();
+        }
+    }
+
+    function saveAndRefresh() {
+        localStorage.setItem("tech_store_products", JSON.stringify(products));
+        renderProducts();
+    }
+
+    function clearForm() {
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodImg").value = "";
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById("productsGrid");
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const filter = document.getElementById("filterCat").value;
+        
+        grid.innerHTML = "";
+
+        const filtered = products.filter(p => {
+            const matchesSearch = p.name.toLowerCase().includes(search);
+            const matchesFilter = (filter === "All" || p.category === filter);
+            return matchesSearch && matchesFilter;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center;">Aucun produit trouvé.</p>`;
+            return;
+        }
+
+        filtered.forEach((p, index) => {
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.innerHTML = `
+                <img src="${p.image}" onerror="this.src='https://via.placeholder.com/300x200?text=Produit'">
+                <span class="category-badge">${p.category}</span>
+                <h4>${p.name}</h4>
+                <div class="price-tag">
+                    ${p.oldPrice ? `<span class="old-price">${p.oldPrice} DH</span>` : ''}
+                    ${p.price} DH
+                </div>
+                <div class="btn-group">
+                    <a class="whatsapp-btn" href="https://wa.me/212781193977?text=${encodeURIComponent('Bonjour, je veux commander: ' + p.name)}" target="_blank">
+                        📱 Commander
+                    </a>
+                    ${isAdmin ? `
+                        <button class="edit-btn" onclick="editPrice(${index})">✏️ Modifier Prix</button>
+                        <button class="delete-btn" onclick="deleteProduct(${index})">🗑️ Supprimer</button>
+                    ` : ''}
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // Initial Render
+    renderProducts();
+</script>
+
+</body>
+</html>
